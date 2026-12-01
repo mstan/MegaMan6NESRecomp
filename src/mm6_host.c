@@ -17,6 +17,7 @@
 #include "cyc_ring.h"
 #include "logical_input.h"
 #include "mod_runtime.h"
+#include "cyc_widescreen.h"
 #include "mod_function_hooks.h"
 #include "mod_savestate.h"
 #include <stdio.h>
@@ -255,11 +256,13 @@ static void coop_activate(void){
     int view=option_value(id,"coop","coop-view","split","shared")?1:option_value(id,"coop","coop-view","p1","shared")?2:option_value(id,"coop","coop-view","p2","shared")?3:0;
     mm6_host_view_set(view);mm6_controls_refresh();
 }
-static void wide_activate(void){
-    if(mm6_net_locked())return;s_wide=1;
-    nes_mod_option_value("mega-man-6-usa.enhancement.widescreen","widescreen","aspect",s_aspect,sizeof s_aspect);
-    mm6_view_wide(1,s_aspect);
+/* Mega Man 6's projection on the engine's Widescreen mod (cyc_widescreen.h). */
+static void engine_widescreen(void *ctx,bool on,const char *aspect){
+    (void)ctx;if(mm6_net_locked())return;
+    if(!on){s_wide=0;mm6_view_wide(0,s_aspect);return;}
+    snprintf(s_aspect,sizeof s_aspect,"%s",aspect?aspect:"fit");s_wide=1;mm6_view_wide(1,s_aspect);
 }
+static const CycWidescreen s_engine_widescreen={engine_widescreen,NULL};
 static void slowdown_activate(void){if(mm6_net_locked())return;s_lines=262;cyc_set_extra_scanlines(s_lines);}
 Mm6Settings mm6_host_settings(void){
     Mm6Settings c={s_coop,mm6_coop_independent(),s_roster,s_proto_on,s_proto_mode,s_proto_start,s_on,s_wide,s_flicker,(int)s_lines,mm6_coop_wait_both()};return c;
@@ -284,7 +287,7 @@ NES_MOD_CONSTRUCTOR(register_mm6_controls) {
     nes_mod_register_reset_callback(reset);nes_mod_register_activation_plugin("mega-man-6-usa.weapons",activate);
     nes_mod_register_activation_plugin("mega-man-6-usa.noflicker",no_flicker);
     nes_mod_register_activation_plugin("mm6.protoman",proto_activate);nes_mod_register_activation_plugin("mm6.coop",coop_activate);
-    nes_mod_register_activation_plugin("mm6.widescreen",wide_activate);nes_mod_register_activation_plugin("mm6.slowdown",slowdown_activate);
+    cyc_widescreen_register(&s_engine_widescreen);nes_mod_register_activation_plugin("mm6.slowdown",slowdown_activate);
 }
 static void tcp_state(int id,const char *line){
     char view[16];if(cyc_tcp_str(line,"view",view,sizeof view)){

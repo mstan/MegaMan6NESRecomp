@@ -240,7 +240,7 @@ void mm6_view_wide(int enabled,const char *aspect){
     else if(aspect && !strcmp(aspect,"21-9"))mode=NES_VIDEO_21_9;
     else if(aspect && !strcmp(aspect,"32-9"))mode=NES_VIDEO_32_9;
     cyc_video_set_mode(s_wide?mode:NES_VIDEO_STOCK);
-    nes_mod_set_local_only("MM6 horizontal terrain prototype (unqualified netplay)",s_wide);refresh();
+    refresh();
 }
 static int get(uint8_t *out,int cap) {
     if(cap<sizeof s_build+sizeof s_frame)return -1;

@@ -203,7 +203,7 @@ bool mm6_proto_set(int enabled,int mode,int start) {
     s_on=enabled!=0;
     static const char *const ids[]={"actor","limit","created","muzzle","damage","shield"};
     for(int i=0;i<sizeof ids/sizeof *ids;i++){char id[48];snprintf(id,sizeof id,"mm6.proto.%s",ids[i]);nes_mod_set_function_hook_enabled(id,s_on);}
-    nes_mod_set_local_only("MM6 Proto Man (unqualified netplay)",s_on);mm6_controls_refresh();mm6_view_enable(s_on);return true;
+    mm6_controls_refresh();mm6_view_enable(s_on);return true;
 }
 static int get(uint8_t *out,int cap) {if(cap<sizeof s_players)return -1;for(int i=0;i<2;i++){memcpy(s_players[i].magic,"M6P2",4);s_players[i].enabled=(uint8_t)s_on;s_players[i].mode=(uint8_t)s_mode;}memcpy(out,s_players,sizeof s_players);return sizeof s_players;}
 static int valid(const uint8_t *in,int len) {
